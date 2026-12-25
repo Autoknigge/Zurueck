@@ -179,28 +179,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun dot() = text("·", 12f, GOLD)
 
-    private fun goldButton(label: String, onClick: () -> Unit): TextView = text(label, 20f, Color.parseColor("#1B3A2B"), true).apply {
+    private fun goldButton(label: String, tile: Int = R.drawable.bg_tile_yellow, onClick: () -> Unit): TextView = text(label, 20f, Color.parseColor("#2A1B08"), true).apply {
         gravity = Gravity.CENTER
-        setBackgroundResource(R.drawable.bg_btn_gold)
-        setPadding(dp(16), dp(14), dp(16), dp(20))
+        setBackgroundResource(tile)
+        setPadding(dp(18), dp(15), dp(20), dp(24))
         minHeight = dp(64)
         isClickable = true
         isFocusable = true
         setOnClickListener { onClick() }
     }
 
-    private fun darkButton(label: String, onClick: () -> Unit): TextView = text(label, 15f, TEXT, true).apply {
-        gravity = Gravity.CENTER
-        background = GradientDrawable().apply {
-            setColor(Color.parseColor("#1B2E22"))
-            setStroke(dp(2), Color.parseColor("#C9A648"))
-            cornerRadius = dp(14).toFloat()
+    /** Glänzende 3D-Kachel wie in der PDF Profi Werkstatt; dark = dunkle Schrift (für helle Kacheln). */
+    private fun darkButton(label: String, tile: Int = R.drawable.bg_tile_gruen, dark: Boolean = false, onClick: () -> Unit): TextView =
+        text(label, 15f, if (dark) Color.parseColor("#2A1B08") else Color.parseColor("#F8E7A4"), true).apply {
+            gravity = Gravity.CENTER
+            setBackgroundResource(tile)
+            setPadding(dp(14), dp(11), dp(18), dp(21))
+            minHeight = dp(54)
+            isClickable = true
+            setOnClickListener { onClick() }
         }
-        setPadding(dp(14), dp(10), dp(14), dp(10))
-        minHeight = dp(44)
-        isClickable = true
-        setOnClickListener { onClick() }
-    }
 
     private fun buildSetup() {
         setupView = ScrollView(this).apply { isFillViewport = true }
@@ -256,7 +254,7 @@ class MainActivity : AppCompatActivity() {
             }
             nf.add(et)
             row.addView(et, LinearLayout.LayoutParams(0, WRAP, 1f))
-            val b = darkButton("", {}).apply { minWidth = dp(112) }
+            val b = darkButton("") {}.apply { minWidth = dp(112) }
             b.setOnClickListener { cycleKind(i) }
             kb.add(b)
             row.addView(b, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(10) })
@@ -265,17 +263,17 @@ class MainActivity : AppCompatActivity() {
         kindButtons = kb
         nameFields = nf
 
-        levelButton = darkButton("") { easy = !easy; updateSetup() }
+        levelButton = darkButton("", R.drawable.bg_tile_olive) { easy = !easy; updateSetup() }
         col.addView(levelButton, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(18) })
 
-        designButton = darkButton("") { cycleStyle() }
+        designButton = darkButton("", R.drawable.bg_tile_brown) { cycleStyle() }
         col.addView(designButton, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
 
         col.addView(goldButton("Neues Spiel starten") { startNewGame() }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(22) })
-        continueButton = goldButton("Spiel fortsetzen") { resumeGame() }
+        continueButton = goldButton("Spiel fortsetzen", R.drawable.bg_tile_ocker) { resumeGame() }
         col.addView(continueButton, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
-        col.addView(darkButton("🎵  Musik") { showMusic() }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
-        col.addView(darkButton("Spielregeln") { showRules() }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
+        col.addView(darkButton("🎵  Musik", R.drawable.bg_tile_brown) { showMusic() }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
+        col.addView(darkButton("Spielregeln", R.drawable.bg_tile_olive) { showRules() }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
 
         col.addView(View(this), LinearLayout.LayoutParams(MATCH, 0, 1f))
         col.addView(link("Eine Idee von autoknigge.de", URL_HOME), LinearLayout.LayoutParams(WRAP, WRAP).apply {
@@ -378,7 +376,7 @@ class MainActivity : AppCompatActivity() {
         val now = text("", 16f, TEXT, true).apply { maxLines = 2 }
         box.addView(now)
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val play = darkButton("▶") { music.toggle() }
+        val play = darkButton("▶", R.drawable.bg_tile_ocker, true) { music.toggle() }
         controls.addView(darkButton("⏮") { music.previous() }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { rightMargin = dp(6) })
         controls.addView(play, LinearLayout.LayoutParams(0, WRAP, 1.4f).apply { rightMargin = dp(6) })
         controls.addView(darkButton("⏭") { music.next() }, LinearLayout.LayoutParams(0, WRAP, 1f))
@@ -407,7 +405,7 @@ class MainActivity : AppCompatActivity() {
         val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this).apply { addView(listBox) }
         box.addView(scroll, LinearLayout.LayoutParams(MATCH, dp(180)).apply { topMargin = dp(8) })
-        box.addView(darkButton("＋  Dateien hinzufügen (Musik oder Video)") {
+        box.addView(darkButton("＋  Dateien hinzufügen (Musik oder Video)", R.drawable.bg_tile_ocker, true) {
             pickMusic.launch(arrayOf("audio/*", "video/*"))
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
         box.addView(text("Es läuft nur der Ton. Die Musik läuft auch weiter, wenn du eine andere App öffnest. In der Benachrichtigung steuerst du sie.", 12f, DIM), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(6) })
@@ -468,13 +466,10 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ Spielbrett
 
-    private fun frameBox(label: String, onClick: () -> Unit): TextView = text(label, 24f, Color.parseColor("#F3DF9A")).apply {
+    private fun frameBox(label: String, tile: Int = R.drawable.bg_tile_ocker, onClick: () -> Unit): TextView = text(label, 24f, Color.parseColor("#2A1B08"), true).apply {
         gravity = Gravity.CENTER
-        background = GradientDrawable().apply {
-            setColor(Color.parseColor("#123425"))
-            setStroke(dp(1), Color.parseColor("#496D53"))
-            cornerRadius = dp(14).toFloat()
-        }
+        setBackgroundResource(tile)
+        setPadding(0, 0, dp(3), dp(8))
         setOnClickListener { onClick() }
     }
 
@@ -488,7 +483,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        top.addView(frameBox("‹") { leaveGame() }.apply { contentDescription = "Zurück zum Menü" }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(frameBox("‹") { leaveGame() }.apply { contentDescription = "Zurück zum Menü" }, LinearLayout.LayoutParams(dp(54), dp(50)))
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -504,11 +499,11 @@ class MainActivity : AppCompatActivity() {
         }
         heading.addView(status, LinearLayout.LayoutParams(MATCH, WRAP))
         top.addView(heading, LinearLayout.LayoutParams(0, WRAP, 1f))
-        musicTop = frameBox("♫") { showMusic() }.apply {
+        musicTop = frameBox("♫", R.drawable.bg_tile_olive) { showMusic() }.apply {
             alpha = 0.65f
             contentDescription = "Musik"
         }
-        top.addView(musicTop, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(musicTop, LinearLayout.LayoutParams(dp(54), dp(50)))
         gameView.addView(top, LinearLayout.LayoutParams(MATCH, WRAP))
 
         // Zeile: wer ist am Zug (mit pulsierendem Punkt)
